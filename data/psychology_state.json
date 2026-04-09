@@ -1,0 +1,19 @@
+{
+  "psychology_score": 75,
+  "last_emotion": "GREED",
+  "consecutive_wins": 1,
+  "consecutive_losses": 0,
+  "discipline_violations": 0,
+  "hesitation_count": 0,
+  "emotional_patterns": {
+    "fear": 0,
+    "greed": 0,
+    "regret": 0,
+    "overconfidence": 0
+  },
+  "last_reason": "support_level",
+  "losses_by_symbol": {
+    "USDCHF": 0
+  },
+  "last_decay_at": "2026-04-09T00:09:15.164817+00:00"
+}

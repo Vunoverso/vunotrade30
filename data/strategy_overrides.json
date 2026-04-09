@@ -1,0 +1,38 @@
+{
+  "symbol_strategy": {
+    "EURUSD": [
+      "FOREX_DIRECIONAL",
+      "FIBONACCI_RETRACEMENT"
+    ],
+    "GBPUSD": [
+      "FOREX_DIRECIONAL",
+      "PRICE_ACTION"
+    ],
+    "USDJPY": [
+      "FOREX_DIRECIONAL",
+      "FOREX_LATERAL"
+    ],
+    "AUDUSD": [
+      "FOREX_LATERAL",
+      "BOLLINGER_SQUEEZE"
+    ],
+    "USDCAD": [
+      "FOREX_LATERAL",
+      "PRICE_ACTION"
+    ],
+    "USDCHF": [
+      "FOREX_DIRECIONAL",
+      "PRICE_ACTION"
+    ],
+    "NZDUSD": [
+      "FOREX_LATERAL"
+    ],
+    "BTCUSD": [
+      "CRYPTO_MOMENTUM"
+    ],
+    "ETHUSD": [
+      "CRYPTO_MOMENTUM"
+    ]
+  },
+  "strategy_params": {}
+}

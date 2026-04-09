@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vuno Trader — Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo"><span class="logo-text">VUNO<span class="logo-accent">TRADER</span></span></div>
+        <button class="hamburger" id="hamburgerBtn" onclick="toggleSidebar()" title="Expandir/Recolher menu">&#9776;</button>
+      </div>
+      <nav class="nav-menu">
+        <li class="nav-item active" onclick="showSection('overview')">📊 Overview</li>
+        <li class="nav-item" onclick="showSection('trades')">📋 Trades</li>
+        <li class="nav-item" onclick="showSection('events')">🔔 Eventos</li>
+        <li class="nav-item" onclick="showSection('strategies')">🎯 Estratégias</li>
+        <li class="nav-item" onclick="showSection('report')">📑 Relatório</li>
+        <li class="nav-item" onclick="showSection('params')">⚙️ Parâmetros</li>
+      </nav>
+      <!-- BOT CONTROL -->
+      <div class="bot-control" id="botControl">
+        <div class="bot-control-title">Controle do Bot</div>
+        <label class="live-toggle" title="Com live-orders o bot envia ordens reais ao MT5">
+          <input type="checkbox" id="chkLiveOrders">
+          <span class="live-toggle-label">Live Orders</span>
+        </label>
+        <button class="ctrl-btn ctrl-btn--start" id="btnStart" onclick="startBot()">▶ Iniciar</button>
+        <button class="ctrl-btn ctrl-btn--stop"  id="btnStop"  onclick="stopBot()">■ Parar</button>
+        <div id="ctrlMsg" class="ctrl-msg"></div>
+      </div>
+
+      <div class="status-pill" id="botStatusPill">⬤ carregando...</div>
+
+      <!-- XP BAR DO ROBô -->
+      <div class="xp-block">
+        <div class="xp-label-row">
+          <span class="xp-level-name" id="xpLevelName">Iniciante</span>
+          <span class="xp-points" id="xpPoints">0 XP</span>
+        </div>
+        <div class="xp-bar-track">
+          <div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div>
+        </div>
+        <div class="xp-next" id="xpNext">próximo nível: --</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="lastUpdate" class="last-update">--</div>
+        <div class="refresh-hint">⟳ atualiza a cada 5s</div>
+        <div style="margin-top:10px;padding:8px;background:rgba(255,200,0,.08);border:1px solid rgba(255,200,0,.25);border-radius:6px;font-size:.72rem;color:#f0c040;line-height:1.4;">
+          ⚠️ <strong>MT5 deve ficar aberto.</strong> O robô conecta ao terminal local. Fechar o MT5 interrompe as operações.
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+      <!-- SECTION: OVERVIEW -->
+      <section id="section-overview" class="section active">
+
+        <header class="header">
+          <h1>Visão Geral</h1>
+          <div class="date-badge" id="dateBadge">--</div>
+        </header>
+
+        <!-- KPI ROW 1 -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="tooltip-btn stat-tip" data-tooltip="Dinheiro total na sua conta, incluindo lucros e perdas já fechados.">?</span>
+            <div class="stat-label">Saldo</div>
+            <div class="stat-value" id="balance">--</div>
+          </div>
+          <div class="stat-card">
+            <span class="tooltip-btn stat-tip" data-tooltip="Saldo real neste momento, já contando o lucro ou perda das posições que ainda estão abertas.">?</span>
+            <div class="stat-label">Equity</div>
+            <div class="stat-value" id="equity">--</div>
+          </div>
+          <div class="stat-card">
+            <span class="tooltip-btn stat-tip" data-tooltip="Quanto as ordens abertas agora estão ganhando ou perdendo. Ainda não foi realizado.">?</span>
+            <div class="stat-label">Profit flutuante</div>
+            <div class="stat-value" id="profitFloat">--</div>
+          </div>
+          <div class="stat-card">
+            <span class="tooltip-btn stat-tip" data-tooltip="Lucro ou prejuízo acumulado desde que o bot foi iniciado nesta sessão.">?</span>
+            <div class="stat-label">PnL da sessão</div>
+            <div class="stat-value" id="sessionPnl">--</div>
+          </div>
+        </div>
+
+        <!-- KPI ROW 2 -->
+        <div class="stats-grid stats-grid--secondary">
+          <div class="stat-card stat-card--sm">
+            <span class="tooltip-btn stat-tip" data-tooltip="Número de vezes que o bot analisou o mercado desde que foi iniciado.">?</span>
+            <div class="stat-label">Ciclo</div>
+            <div class="stat-value stat-value--sm" id="cycleCounter">--</div>
+          </div>
+          <div class="stat-card stat-card--sm">
+            <span class="tooltip-btn stat-tip" data-tooltip="Quantas ordens estão abertas no MT5 agora, aguardando fechar.">?</span>
+            <div class="stat-label">Posições abertas</div>
+            <div class="stat-value stat-value--sm" id="openPositions">--</div>
+          </div>
+          <div class="stat-card stat-card--sm">
+            <span class="tooltip-btn stat-tip" data-tooltip="Total de operações fechadas (ganhas ou perdidas) no dia de hoje.">?</span>
+            <div class="stat-label">Trades hoje</div>
+            <div class="stat-value stat-value--sm" id="totalTrades">--</div>
+          </div>
+          <div class="stat-card stat-card--sm">
+            <span class="tooltip-btn stat-tip" data-tooltip="Percentual de trades vencedores sobre o total de trades fechados hoje.">?</span>
+            <div class="stat-label">Win Rate</div>
+            <div class="stat-value stat-value--sm" id="winRate">--</div>
+          </div>
+          <div class="stat-card stat-card--sm">
+            <span class="tooltip-btn stat-tip" data-tooltip="Resultado financeiro total do dia — soma de todos os trades fechados hoje.">?</span>
+            <div class="stat-label">PnL hoje</div>
+            <div class="stat-value stat-value--sm" id="pnlDia">--</div>
+          </div>
+          <div class="stat-card stat-card--sm">
+            <span class="tooltip-btn stat-tip" data-tooltip="Quantas ordens o bot enviou ao MT5 hoje. Conta apenas as ordens enviadas, não as fechadas.">?</span>
+            <div class="stat-label">Execuções hoje</div>
+            <div class="stat-value stat-value--sm" id="executedOrders">--</div>
+          </div>
+        </div>
+
+        <!-- FASE 6: PAUSA + FALLBACK -->
+        <div class="section-row">
+
+          <div class="panel panel--half" id="pausePanel">
+            <div class="panel-header">
+              <span class="panel-title">⏸ Controle de Pausa <span class="tooltip-btn" data-tooltip="O bot pausa automaticamente quando perde demais num dia ou detecta problema na conexão. Aqui você vê o motivo e quando ele vai retomar.">?</span></span>
+              <span class="badge badge--ok" id="pauseBadge">RODANDO</span>
+            </div>
+            <div class="panel-body">
+              <div class="info-row"><span class="info-label">Estado:</span><span id="pauseState">--</span></div>
+              <div class="info-row"><span class="info-label">Motivo:</span><span id="pauseReason">--</span></div>
+              <div class="info-row"><span class="info-label">Detalhe:</span><span id="pauseDetail">--</span></div>
+              <div class="info-row"><span class="info-label">Auto-resume:</span><span id="pauseResume">--</span></div>
+              <div class="info-row"><span class="info-label">Total pausas:</span><span id="pauseTotal">0</span></div>
+            </div>
+          </div>
+
+          <div class="panel panel--half">
+            <div class="panel-header">
+              <span class="panel-title">🔌 Componentes <span class="tooltip-btn" data-tooltip="Mostra se cada parte do sistema está funcionando: MT5 (corretora), Telegram (notificações), IA (análise) e Feed (dados de mercado).">?</span></span>
+            </div>
+            <div class="panel-body">
+              <div id="componentsGrid" class="components-grid">
+                <!-- preenchido por JS -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- POSIÇÕES ABERTAS -->
+        <div class="panel" id="openPositionsPanel">
+          <div class="panel-header">
+            <span class="panel-title">📈 Posições Abertas <span class="tooltip-btn" data-tooltip="Lista das ordens que o bot abriu e ainda não fechou. Profit em verde = está ganhando, vermelho = está perdendo.">?</span></span>
+            <span class="badge badge--count" id="openPosBadge">0</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Símbolo</th><th>Direção</th><th>Lote</th><th>Entrada</th><th>Profit</th><th>Abertura</th></tr>
+              </thead>
+              <tbody id="openPositionsBody">
+                <tr><td colspan="6" class="empty-row">Nenhuma posição aberta</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ÚLTIMOS EVENTOS (overview) -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">🔔 Últimos Eventos <span class="tooltip-btn" data-tooltip="Registro das últimas ações do bot: trades abertos, fechados, pausas e alertas importantes.">?</span></span>
+          </div>
+          <div class="table-wrap table-wrap--short">
+            <table class="data-table">
+              <thead>
+                <tr><th>Hora</th><th>Tipo</th><th>Símbolo</th><th>Resumo</th></tr>
+              </thead>
+              <tbody id="eventsOverviewBody">
+                <tr><td colspan="4" class="empty-row">--</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- SECTION: TRADES -->
+      <section id="section-trades" class="section">
+        <header class="header">
+          <h1>Histórico de Trades – Hoje</h1>
+        </header>
+        <div class="panel">
+          <div class="table-wrap table-wrap--full">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Hora</th><th>Símbolo</th><th>Dir</th><th>Lote</th>
+                  <th>Entrada</th><th>Saída</th><th>PnL</th><th>Dur. (min)</th><th>Motivo saída</th>
+                </tr>
+              </thead>
+              <tbody id="tradesBody">
+                <tr><td colspan="9" class="empty-row">Sem trades hoje</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: EVENTS -->
+      <section id="section-events" class="section">
+        <header class="header">
+          <h1>Runtime Events</h1>
+        </header>
+        <div class="panel">
+          <div class="table-wrap table-wrap--full">
+            <table class="data-table">
+              <thead>
+                <tr><th>Timestamp</th><th>Tipo</th><th>Símbolo</th><th>Ciclo</th><th>Payload</th></tr>
+              </thead>
+              <tbody id="eventsBody">
+                <tr><td colspan="5" class="empty-row">--</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: STRATEGIES -->
+      <section id="section-strategies" class="section">
+        <header class="header">
+          <h1>Estratégias do Bot</h1>
+          <div class="date-badge" id="stratSavedBadge" style="display:none">✓ Salvo</div>
+        </header>
+
+        <div class="strat-notice" id="stratNotice" style="display:none">
+          ⚠️ Pare e reinicie o bot para as mudanças de estratégia surtirem efeito.
+        </div>
+
+        <!-- CATÁLOGO DE ESTRATÉGIAS -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">📚 Estratégias disponíveis</span>
+          </div>
+          <div class="panel-body">
+            <div class="strat-cards-grid" id="stratCardsContainer">
+              <!-- preenchido por JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- SELEÇÃO POR SÍMBOLO -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">🎯 Atribuir estratégia por símbolo
+              <span class="tooltip-btn" data-tooltip="Selecione qual estratégia forçar em cada par. Se vazio, o robô escolhe automaticamente.">?</span>
+            </span>
+          </div>
+          <div class="panel-body" id="stratSymbolGrid">
+            <!-- preenchido por JS -->
+          </div>
+        </div>
+
+        <!-- DESCRIÇÃO GERADA -->
+        <div class="panel" id="stratDescPanel" style="display:none">
+          <div class="panel-header">
+            <span class="panel-title">💬 Como o robô vai atuar</span>
+          </div>
+          <div class="panel-body">
+            <div class="strat-desc" id="stratDesc"></div>
+          </div>
+        </div>
+
+        <div class="params-actions">
+          <button class="params-btn params-btn--save" onclick="saveStrategies()">💾 Salvar e avaliar</button>
+          <button class="params-btn params-btn--reset" onclick="resetStrategies()">↩ Restaurar automático</button>
+        </div>
+        <div class="params-feedback" id="stratFeedback"></div>
+
+        <!-- AVALIAÇÃO DE PERFORMANCE -->
+        <div class="panel" id="stratEvalPanel" style="display:none">
+          <div class="panel-header">
+            <span class="panel-title">🧠 Avaliação da IA</span>
+          </div>
+          <div class="panel-body" id="stratEvalBody">
+            <!-- preenchido por JS após salvar -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: REPORT -->
+      <section id="section-report" class="section">
+        <header class="header">
+          <h1>Relatório Inteligente</h1>
+        </header>
+
+        <div class="report-period-selector">
+          <button class="report-period-btn report-period-btn--active" data-period="today" onclick="selectReportPeriod('today', this)">Hoje (24h)</button>
+          <button class="report-period-btn" data-period="week" onclick="selectReportPeriod('week', this)">7 dias</button>
+          <button class="report-period-btn" data-period="month" onclick="selectReportPeriod('month', this)">30 dias</button>
+          <button class="report-period-btn" data-period="total" onclick="selectReportPeriod('total', this)">Total</button>
+        </div>
+
+        <div id="reportLoading" class="report-loading" style="display:none">
+          <div class="report-spinner"></div>
+          <span>Gerando relatório inteligente…</span>
+        </div>
+
+        <div id="reportContent" style="display:none">
+
+          <!-- KPIs RÁPIDOS -->
+          <div class="report-kpi-grid" id="reportKpis"></div>
+
+          <!-- COMPARAÇÃO COM PERÍODO ANTERIOR -->
+          <div class="panel" id="reportComparisonPanel">
+            <div class="panel-header">
+              <span class="panel-title">📊 Comparação com período anterior</span>
+            </div>
+            <div class="panel-body">
+              <div class="report-comparison-grid" id="reportComparison"></div>
+            </div>
+          </div>
+
+          <!-- PERFORMANCE POR SÍMBOLO -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">🏆 Performance por ativo</span>
+            </div>
+            <div class="panel-body">
+              <div id="reportSymbols"></div>
+            </div>
+          </div>
+
+          <!-- MAPA DE CALOR POR HORÁRIO -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">🕐 Mapa de calor por horário (UTC)</span>
+            </div>
+            <div class="panel-body">
+              <div class="report-heatmap" id="reportHeatmap"></div>
+            </div>
+          </div>
+
+          <!-- O QUE O BOT ESTÁ APRENDENDO -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">🧠 O que o bot está aprendendo</span>
+            </div>
+            <div class="panel-body">
+              <div id="reportLearning"></div>
+            </div>
+          </div>
+
+          <!-- RECOMENDAÇÕES -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">💡 Recomendações para melhorar</span>
+            </div>
+            <div class="panel-body">
+              <div id="reportRecommendations"></div>
+            </div>
+          </div>
+
+          <!-- HISTÓRICO DE RELATÓRIOS -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">📁 Relatórios anteriores</span>
+              <button class="btn btn-sm" onclick="fetchReportHistory()">Atualizar</button>
+            </div>
+            <div class="panel-body">
+              <div id="reportHistory"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SECTION: PARAMS -->
+      <section id="section-params" class="section">
+        <header class="header">
+          <h1>Parâmetros do Bot</h1>
+          <div class="date-badge" id="paramsSavedBadge" style="display:none">✓ Salvo</div>
+        </header>
+
+        <div class="params-notice" id="paramsNotice" style="display:none">
+          ⚠️ Pare e reinicie o bot para as mudanças surtirem efeito.
+        </div>
+
+        <div class="params-grid" id="paramsGrid">
+          <!-- preenchido por JS -->
+        </div>
+
+        <div class="params-actions">
+          <button class="params-btn params-btn--save" onclick="saveConfig()">💾 Salvar parâmetros</button>
+          <button class="params-btn params-btn--reset" onclick="resetConfig()">↩ Restaurar padrão</button>
+        </div>
+        <div class="params-feedback" id="paramsFeedback"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

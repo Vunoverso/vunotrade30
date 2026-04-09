@@ -1,0 +1,55 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.log
+*.tmp
+
+# Arquivos de saída temporários
+dash_err*.txt
+dash_out*.txt
+motor_out.txt
+motor_err.txt
+engine_err.txt
+engine_out.txt
+data/engine_out.txt
+data/engine_err.txt
+data/run_stderr.txt
+data/pytest_full_output.txt
+data/run_once_output.json
+data/preflight_live_output.json
+data/telegram_updates.txt
+data/telegram_diagnostic.txt
+data/test_*.txt
+data/status.json
+data/state.json
+data/memory.sqlite3
+data/metrics.sqlite3
+data/reports/
+data/mt5_login_check.txt
+data/mt5_secret_check.txt
+data/gateway_init_check.txt
+data/gateway_settings_check.txt
+data/market_service_check.txt
+
+# Scripts de análise temporária
+data/_*.py
+
+# Egg-info
+vuno_trader30.egg-info/
+
+# Diagnóstico
+diagnose_now.py
+inspect_*.py
+test_*.py
+test_*.txt
+fase4_test.txt
+test_output*.txt

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vuno-trader30"
+version = "0.1.0"
+description = "Reescrita modular do robô trader GHOST"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0.0,<3.0.0",
+    "pandas>=2.2.0,<3.0.0",
+    "python-dotenv>=1.0.1,<2.0.0",
+    "requests>=2.32.0,<3.0.0",
+    "lightgbm>=4.0.0",
+    "scikit-learn>=1.3.0",
+]
+
+[project.optional-dependencies]
+mt5 = [
+    "MetaTrader5>=5.0.45",
+]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+]
+dashboard = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.30.0,<1.0.0",
+]
+
+[project.scripts]
+ghost = "ghost.cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["ghost", "ghost.*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["ghost/tests"]
